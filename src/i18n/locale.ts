@@ -27,6 +27,7 @@ export interface Messages {
   empty: string;
   noExit: string;
   tooFar: string;
+  alreadyHere: string;
   where: string;
   noNoun: Record<'take' | 'drop' | 'examine' | 'talk' | 'use', string>;
   notHere: string;
@@ -90,6 +91,16 @@ export interface UiStrings {
   hearing: Record<'nothing' | 'denied' | 'unavailable' | 'failed', string>;
 }
 
+/** Wording for walking a map that has no story yet. */
+export interface StrollStrings {
+  title(area: string): string;
+  intro: string;
+  /** One short description per kind of place, read aloud on arrival. */
+  kinds: Record<string, string>;
+  /** For a kind without a description of its own. */
+  other: string;
+}
+
 export interface Locale {
   lang: Lang;
   /** The language tag for speech, such as "sv-SE". */
@@ -98,4 +109,5 @@ export interface Locale {
   vocab: Vocab;
   m: Messages;
   ui: UiStrings;
+  stroll: StrollStrings;
 }

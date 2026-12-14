@@ -13,6 +13,7 @@ npm run dev:phone   # also reachable from a phone on the same Wi-Fi; prints the 
 npm test            # engine, parser, voice and content tests
 npm run check       # type check (needs a global `tsc`)
 npm run build       # static copy in dist/, for any web host
+npm run map -- ...  # make a map from OpenStreetMap, see "Make a map"
 ```
 
 There is no `node_modules`. Node runs the TypeScript directly, and `tools/strip.ts` turns it
@@ -39,12 +40,18 @@ src/engine/              the game rules; no language, no browser
   interpreter.ts         the optional hook for a language model
   validate.ts            checks content, and proves an adventure can be won
   content.ts             loads and validates content
+  stroll.ts              walks any map without a story
+  save.ts                decides whether a saved game may be continued
 src/i18n/                everything the engine says, and the words it listens for
+src/map/                 from OpenStreetMap to a map pack; no network in here
+  osm.ts                 which features can be places, and which are chosen
+  links.ts               who is next to whom, and in which compass direction
+  build.ts               puts it together and checks the result
 src/voice/               speaking and listening
   voice.ts               turn-taking between the two; knows no browser
   browser.ts             the browser's speech features as a Speaker and an Ear
 src/ui/                  the page
-tools/                   dev server and build
+tools/                   dev server, build and the map command
 test/                    tests, including a full playthrough
 ```
 
@@ -68,12 +75,60 @@ The page currently starts the first adventure in the index. A menu comes when th
 
 Texts are read aloud in voice mode, so keep a place description to two sentences.
 
-## Add a map
+## Make a map
 
-Write `content/maps/<id>.json`: places with a name, and links with `from`, `to` and `dir`
-(`n ne e se s sw w nw`). A link works both ways unless `oneWay` is set. Put likely
-speech-recognition spellings of a name in `aliases`. The current map is drawn by hand and is
-a stand-in for one generated from OpenStreetMap.
+A map pack is `content/maps/<id>.json`: places with a name, and links with `from`, `to` and
+`dir` (`n ne e se s sw w nw`). A link works both ways unless `oneWay` is set. Other names
+people say for a place go in `aliases`. It can be written by hand, as `goteborg-haga.json`
+was, or made from OpenStreetMap:
+
+```sh
+npm run map -- --id goteborg-haga-osm --name "Haga, Göteborg" --at 57.6985,11.9545
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--id` | File name and id of the map. Lower-case letters, digits, hyphens | needed |
+| `--name` | What the area is called | needed |
+| `--at` | Latitude and longitude of the centre | needed |
+| `--radius` | Metres from the centre, 100 to 5000 | 700 |
+| `--places` | How many places to aim for, 2 to 40 | 8 |
+| `--dry-run` | Show the map without saving it | |
+| `--force` | Replace a map that already exists | |
+| `--from` | Use a saved Overpass answer instead of the network | |
+
+To find the coordinates, right-click a spot on openstreetmap.org and choose "Show address".
+
+Then walk it, by text or voice, before it has any story:
+
+```
+http://localhost:5173/?karta=goteborg-haga-osm
+```
+
+How the map is made:
+
+- **Which features count.** Landmarks and public places with a name: squares, parks,
+  churches, museums, markets, towers, bridges, public art and the like. The list is the
+  `KINDS` table in `src/map/osm.ts`. Restaurants, shops and hotels are left out on purpose,
+  so the absurd stories are never about somebody's real business.
+- **Which names work.** The player goes to a place by saying its name, so a place needs a
+  name the game can read and tell from a command. A park called "Norr" or a statue called
+  "Titta" is skipped and listed by the command. Names in other alphabets are used only if
+  the feature also has an English name. Another name for a place is dropped if it could mean
+  a second place on the same map.
+- **Which are chosen.** The most notable first. A feature tagged as a sight, or known to
+  Wikidata or Wikipedia, ranks higher. Two places are never closer than 15% of the radius,
+  and at most a quarter of the map is one kind of place while other kinds are on offer.
+- **How they are linked.** Two places are neighbours when no third place lies between them.
+  A place has at most one exit in each of the eight directions, because "go north" can only
+  lead to one place. Every map is checked before it is saved: one name per place, and from
+  anywhere a way on and a way back. Links follow straight lines, not streets, so the game may let you walk
+  through a block that a real walker goes around.
+- **A bigger map for a harder level** is the same command with a higher `--places`.
+
+The command calls the public Overpass server, which is often busy; it retries a few times.
+The game itself never calls OpenStreetMap. Map data is © OpenStreetMap contributors under
+the ODbL; the credit is stored in the map file and shown under the input field.
 
 ## Voice
 
@@ -153,6 +208,6 @@ and produces an adventure JSON file, so the phone never needs a model for that.
 
 ## What comes next
 
-1. A map builder that makes map packs from OpenStreetMap.
-2. A model-written adventure generator, checked by `validate` and `solve`, with harder levels.
-3. An interpreter for free speech, then characters you can talk to.
+1. A model-written adventure generator, checked by `validate` and `solve`, with harder levels.
+   It takes a map made by `npm run map` and writes the story for it.
+2. An interpreter for free speech, then characters you can talk to.

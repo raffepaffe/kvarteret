@@ -2,42 +2,77 @@
 // be won. Hand-written and generated content go through the same checks.
 
 import type { Action, Adventure, GameState, MapPack } from './types.ts';
-import { INVENTORY } from './types.ts';
+import { DIRS, INVENTORY } from './types.ts';
+import { fold } from './text.ts';
 import { Game, exitsFrom } from './engine.ts';
+
+/** Problems in a map on its own, as readable sentences. Empty means it is consistent. */
+export function validateMap(map: MapPack): string[] {
+  const errors: string[] = [];
+  const ids = Object.keys(map.places);
+  const isPlace = (id: string) => Object.hasOwn(map.places, id);
+  if (!ids.length) errors.push('the map has no places');
+
+  for (const link of map.links) {
+    for (const end of [link.from, link.to]) {
+      if (!isPlace(end)) errors.push(`link ${link.from} -> ${link.to} uses unknown place "${end}"`);
+    }
+    if (link.from === link.to) errors.push(`link ${link.from} -> ${link.to} leads back to itself`);
+    if (!DIRS.includes(link.dir)) errors.push(`link ${link.from} -> ${link.to} has unknown direction "${link.dir}"`);
+  }
+
+  const usedFor = new Map<string, string>();
+  for (const id of ids) {
+    const place = map.places[id];
+    if (id.startsWith('@')) errors.push(`place id "${id}" may not start with @`);
+    // Number-like keys are moved to the front of an object, which would change where the map starts.
+    if (/^\d+$/.test(id)) errors.push(`place id "${id}" may not be a number`);
+    if (!Object.keys(place.name).length) errors.push(`place "${id}" has no name`);
+    const dirs = exitsFrom(map, id).map((exit) => exit.dir);
+    const twice = dirs.find((dir, i) => dirs.indexOf(dir) !== i);
+    if (twice) errors.push(`place "${id}" has two exits going ${twice}`);
+
+    // The player goes to a place by saying its name, so a name can mean only one place.
+    const spoken = [...Object.values(place.name), ...Object.values(place.aliases ?? {}).flat()];
+    for (const name of new Set(spoken.map((text) => fold(text ?? '')).filter(Boolean))) {
+      const other = usedFor.get(name);
+      if (other) errors.push(`the name "${name}" is used for both "${other}" and "${id}"`);
+      else usedFor.set(name, id);
+    }
+  }
+
+  // Wherever the player walks, there must be a way on and a way back.
+  const walk = (next: (id: string) => string[]) => {
+    const reached = new Set(ids.slice(0, 1));
+    for (const id of reached) for (const to of next(id)) reached.add(to);
+    return reached;
+  };
+  const out = walk((id) => exitsFrom(map, id).map((exit) => exit.to));
+  const back = walk((id) => ids.filter((from) => exitsFrom(map, from).some((exit) => exit.to === id)));
+  for (const id of ids) {
+    if (!out.has(id)) errors.push(`place "${id}" cannot be reached from "${ids[0]}"`);
+    else if (!back.has(id)) errors.push(`place "${id}" has no way back to "${ids[0]}"`);
+  }
+  return errors;
+}
 
 /** Problems found, as readable sentences. Empty means the content is consistent. */
 export function validate(map: MapPack, adv: Adventure): string[] {
-  const errors: string[] = [];
+  const errors = validateMap(map);
   const isPlace = (id: string) => Object.hasOwn(map.places, id);
   const isThing = (id: string) => Object.hasOwn(adv.things, id);
 
   if (adv.map !== map.id) errors.push(`adventure is for map "${adv.map}", not "${map.id}"`);
 
   for (const id of Object.keys(map.places)) {
-    if (id.startsWith('@')) errors.push(`place id "${id}" may not start with @`);
-    if (!Object.keys(map.places[id].name).length) errors.push(`place "${id}" has no name`);
     if (!adv.places[id]?.description) errors.push(`place "${id}" has no description in the adventure`);
-    const dirs = exitsFrom(map, id).map((exit) => exit.dir);
-    const twice = dirs.find((dir, i) => dirs.indexOf(dir) !== i);
-    if (twice) errors.push(`place "${id}" has two exits going ${twice}`);
-  }
-  for (const link of map.links) {
-    for (const end of [link.from, link.to]) {
-      if (!isPlace(end)) errors.push(`link ${link.from} -> ${link.to} uses unknown place "${end}"`);
-    }
   }
   for (const id of Object.keys(adv.places)) {
     if (!isPlace(id)) errors.push(`adventure describes unknown place "${id}"`);
   }
 
+  // validateMap has made sure every place can be walked to from every other.
   if (!isPlace(adv.start)) errors.push(`start place "${adv.start}" is not on the map`);
-  else {
-    const reached = new Set([adv.start]);
-    for (const id of reached) for (const exit of exitsFrom(map, id)) reached.add(exit.to);
-    for (const id of Object.keys(map.places)) {
-      if (!reached.has(id)) errors.push(`place "${id}" cannot be reached from the start`);
-    }
-  }
 
   for (const [id, thing] of Object.entries(adv.things)) {
     const nouns = Object.values(thing.noun);

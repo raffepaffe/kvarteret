@@ -36,6 +36,15 @@ export function exitsFrom(map: MapPack, place: string): Exit[] {
   return exits.sort((a, b) => DIRS.indexOf(a.dir) - DIRS.indexOf(b.dir));
 }
 
+/** The most points an adventure can give: every place visited and every one-time reward. */
+export function highestScore(map: MapPack, adv: Adventure): number {
+  const fromRules = adv.rules
+    .filter((rule) => !rule.repeat)
+    .flatMap((rule) => rule.then)
+    .reduce((sum, effect) => sum + ('score' in effect ? Math.max(effect.score, 0) : 0), 0);
+  return (Object.keys(map.places).length - 1) * VISIT_POINTS + fromRules;
+}
+
 export class Game {
   readonly map: MapPack;
   readonly adv: Adventure;
@@ -48,11 +57,7 @@ export class Game {
     this.adv = adv;
     this.loc = loc;
     this.state = saved ?? Game.initialState(adv);
-    const fromRules = adv.rules
-      .filter((rule) => !rule.repeat)
-      .flatMap((rule) => rule.then)
-      .reduce((sum, effect) => sum + ('score' in effect ? Math.max(effect.score, 0) : 0), 0);
-    this.maxScore = (Object.keys(map.places).length - 1) * VISIT_POINTS + fromRules;
+    this.maxScore = highestScore(map, adv);
   }
 
   static initialState(adv: Adventure): GameState {
@@ -120,6 +125,7 @@ export class Game {
         id,
         names: [this.placeName(id), ...(place.aliases?.[this.loc.lang] ?? [])],
         dir: exits.find((exit) => exit.to === id)?.dir,
+        here: id === this.state.place,
       })),
     };
   }

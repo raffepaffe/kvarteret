@@ -9,7 +9,8 @@
     "dev:phone": "HOST=0.0.0.0 node --disable-warning=ExperimentalWarning tools/dev-server.ts",
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc --noEmit",
-    "build": "node --disable-warning=ExperimentalWarning tools/build.ts"
+    "build": "node --disable-warning=ExperimentalWarning tools/build.ts",
+    "map": "node --disable-warning=ExperimentalWarning tools/map.ts"
   },
   "engines": {
     "node": ">=24"

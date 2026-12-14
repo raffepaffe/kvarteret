@@ -1,0 +1,137 @@
+{
+  "id": "goteborg-haga-osm",
+  "name": {
+    "sv": "Haga, Göteborg"
+  },
+  "attribution": "Kartdata © OpenStreetMap-bidragsgivare, ODbL. openstreetmap.org/copyright",
+  "places": {
+    "haga-nygata": {
+      "name": {
+        "sv": "Haga Nygata"
+      },
+      "kind": "street",
+      "lat": 57.6986852,
+      "lon": 11.9552416
+    },
+    "jarntorget": {
+      "name": {
+        "sv": "Järntorget"
+      },
+      "kind": "square",
+      "lat": 57.6998915,
+      "lon": 11.9529469
+    },
+    "saluhall-briggen": {
+      "name": {
+        "sv": "Saluhall Briggen"
+      },
+      "kind": "market",
+      "lat": 57.6983143,
+      "lon": 11.9501555
+    },
+    "skansen-kronan": {
+      "name": {
+        "sv": "Skansen Kronan"
+      },
+      "kind": "tower",
+      "lat": 57.6960075,
+      "lon": 11.955342
+    },
+    "feskekorka": {
+      "name": {
+        "sv": "Feskekörka",
+        "en": "Fish Church"
+      },
+      "aliases": {
+        "sv": [
+          "Fiskekyrkan"
+        ]
+      },
+      "kind": "market",
+      "lat": 57.7010043,
+      "lon": 11.9578018
+    },
+    "esperantoplatsen": {
+      "name": {
+        "sv": "Esperantoplatsen",
+        "en": "Esperanto Place"
+      },
+      "kind": "square",
+      "lat": 57.7023876,
+      "lon": 11.9558643
+    },
+    "hagakyrkan": {
+      "name": {
+        "sv": "Hagakyrkan"
+      },
+      "kind": "church",
+      "lat": 57.6990189,
+      "lon": 11.9621786
+    },
+    "oscar-fredriks-kyrka": {
+      "name": {
+        "sv": "Oscar Fredriks kyrka"
+      },
+      "kind": "church",
+      "lat": 57.6966288,
+      "lon": 11.9471877
+    }
+  },
+  "links": [
+    {
+      "from": "jarntorget",
+      "to": "haga-nygata",
+      "dir": "se"
+    },
+    {
+      "from": "esperantoplatsen",
+      "to": "feskekorka",
+      "dir": "se"
+    },
+    {
+      "from": "saluhall-briggen",
+      "to": "jarntorget",
+      "dir": "ne"
+    },
+    {
+      "from": "oscar-fredriks-kyrka",
+      "to": "saluhall-briggen",
+      "dir": "ne"
+    },
+    {
+      "from": "skansen-kronan",
+      "to": "haga-nygata",
+      "dir": "n"
+    },
+    {
+      "from": "haga-nygata",
+      "to": "feskekorka",
+      "dir": "ne"
+    },
+    {
+      "from": "saluhall-briggen",
+      "to": "haga-nygata",
+      "dir": "e"
+    },
+    {
+      "from": "jarntorget",
+      "to": "esperantoplatsen",
+      "dir": "ne"
+    },
+    {
+      "from": "feskekorka",
+      "to": "hagakyrkan",
+      "dir": "se"
+    },
+    {
+      "from": "saluhall-briggen",
+      "to": "skansen-kronan",
+      "dir": "se"
+    },
+    {
+      "from": "haga-nygata",
+      "to": "hagakyrkan",
+      "dir": "e"
+    }
+  ]
+}

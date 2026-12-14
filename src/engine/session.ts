@@ -125,6 +125,7 @@ export class Session {
       case 'empty': return [{ text: m.empty }];
       case 'where': return [{ text: m.where }];
       case 'too_far': return [{ text: m.tooFar }];
+      case 'here': return [{ text: m.alreadyHere }];
       case 'not_here': return [{ text: m.notHere }];
       case 'no_noun': {
         const verb = result.verb;

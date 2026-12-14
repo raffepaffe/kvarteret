@@ -4,7 +4,8 @@
 
 import { Game } from '../engine/engine.ts';
 import { Session } from '../engine/session.ts';
-import { loadAdventure, loadIndex } from '../engine/content.ts';
+import { loadAdventure, loadIndex, loadStroll } from '../engine/content.ts';
+import { usableSave } from '../engine/save.ts';
 import { locale } from '../i18n/index.ts';
 import { Voice } from '../voice/voice.ts';
 import type { VoiceState } from '../voice/voice.ts';
@@ -52,21 +53,6 @@ function print(lines: Line[]): void {
 // ---------- Saving ----------
 
 const saveKey = (adventureId: string) => `kvarteret:save:${adventureId}`;
-
-/** A saved state is only used if it still fits the adventure as it is now. */
-function usable(state: any, map: MapPack, adventure: Adventure): state is GameState {
-  return (
-    !!state &&
-    typeof state.place === 'string' &&
-    Object.hasOwn(map.places, state.place) &&
-    !!state.where &&
-    Object.keys(adventure.things).every((id) => id in state.where) &&
-    [state.touched, state.fired, state.visited].every(Array.isArray) &&
-    !!state.flags &&
-    typeof state.score === 'number' &&
-    typeof state.moves === 'number'
-  );
-}
 
 function loadSave(adventureId: string): unknown {
   try {
@@ -122,16 +108,26 @@ async function start(): Promise<void> {
       if (!response.ok) throw new Error(`${path}: ${response.status}`);
       return response.json();
     };
-    const index = await loadIndex(read);
-    ({ map, adventure } = await loadAdventure(read, index.adventures[0]));
+    // "?karta=<map id>" walks a map that has no story yet.
+    const strollOn = new URLSearchParams(location.search).get('karta');
+    if (strollOn !== null) ({ map, adventure } = await loadStroll(read, strollOn, loc));
+    else {
+      const index = await loadIndex(read);
+      ({ map, adventure } = await loadAdventure(read, index.adventures[0]));
+    }
   } catch (error) {
     console.error(error);
     print([{ text: loc.ui.loadFailed }]);
     return;
   }
 
+  // Whoever made the map is credited wherever it is used.
+  const credit = byId('credit');
+  credit.textContent = map.attribution ?? '';
+  credit.hidden = !map.attribution;
+
   const earlier = loadSave(adventure.id);
-  const saved = usable(earlier, map, adventure) ? earlier : undefined;
+  const saved = usableSave(earlier, map, adventure) ? earlier : undefined;
   const game = new Game(map, adventure, loc, saved);
   const session = new Session(game);
   /** Commands are answered one at a time, in the order they came. Nothing is dropped. */
@@ -238,7 +234,7 @@ async function start(): Promise<void> {
     const { ui, vocab, dirName, m } = loc;
     meta.replaceChildren(
       node('span', '', game.title),
-      node('span', '', ui.level(adventure.level)),
+      ...(adventure.level > 0 ? [node('span', '', ui.level(adventure.level))] : []),
       node('span', 'points', ui.points(state.score, game.maxScore)),
     );
 

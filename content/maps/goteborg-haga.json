@@ -1,7 +1,7 @@
 {
   "id": "goteborg-haga",
   "name": { "sv": "Haga och Linné, Göteborg", "en": "Haga and Linné, Gothenburg" },
-  "attribution": "Handritad karta med ungefärliga koordinater. Ersätts av data från OpenStreetMap.",
+  "attribution": "Handritad karta med ungefärliga lägen.",
   "places": {
     "jarntorget": {
       "name": { "sv": "Järntorget" },

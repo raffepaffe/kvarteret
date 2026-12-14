@@ -18,6 +18,8 @@ export interface ParsePlace {
   names: string[];
   /** Set when the place is one step away. */
   dir?: Dir;
+  /** Set for the place the player is standing on. */
+  here?: boolean;
 }
 
 /** What the player can currently see, carry and walk to. */
@@ -26,7 +28,7 @@ export interface ParseContext {
   places: ParsePlace[];
 }
 
-export type ParseError = 'empty' | 'unknown' | 'no_noun' | 'not_here' | 'too_far' | 'where';
+export type ParseError = 'empty' | 'unknown' | 'no_noun' | 'not_here' | 'too_far' | 'here' | 'where';
 
 export type ParseResult =
   | { action: Action }
@@ -78,6 +80,27 @@ function findThings(text: string, things: ParseThing[]): ParseThing[] {
     .map((hit) => hit.thing);
 }
 
+/** Going to a named place: a step if it is next door, otherwise why not. */
+function goTo(place: ParsePlace): ParseResult {
+  if (place.dir) return { action: { type: 'go', dir: place.dir } };
+  return { error: place.here ? 'here' : 'too_far' };
+}
+
+/**
+ * Whether a place may carry this name: saying just the name, standing next to
+ * the place, must take the player there. A name that is also a direction, a
+ * verb or a control ("Norr", "Titta", "Röst") fails, and so does one with no
+ * letters the parser can read.
+ */
+export function sayable(name: string, vocab: Vocab): boolean {
+  if (fold(name).replace(/[^a-z]/g, '').length < 2) return false;
+  // Two directions, so a name that happens to mean one of them is still caught.
+  return (['n', 's'] as const).every((dir) => {
+    const result = parse(name, { things: [], places: [{ id: 'there', names: [name], dir }] }, vocab);
+    return 'action' in result && result.action.type === 'go' && result.action.dir === dir;
+  });
+}
+
 export function parse(input: string, ctx: ParseContext, vocab: Vocab): ParseResult {
   let text = fold(input);
   for (let rest = stripPrefix(text, vocab.leadIns); rest; rest = stripPrefix(text, vocab.leadIns)) {
@@ -99,7 +122,7 @@ export function parse(input: string, ctx: ParseContext, vocab: Vocab): ParseResu
     const dir = findDir(target, vocab);
     if (dir) return { action: { type: 'go', dir } };
     const place = target ? findPlace(target, ctx.places) : undefined;
-    if (place) return place.dir ? { action: { type: 'go', dir: place.dir } } : { error: 'too_far' };
+    if (place) return goTo(place);
     if (asked) return { error: 'where' };
   }
   const dir = findDir(text, vocab);
@@ -142,7 +165,7 @@ export function parse(input: string, ctx: ParseContext, vocab: Vocab): ParseResu
 
   // A bare name: a place means go there, a thing means look at it.
   const place = findPlace(text, ctx.places);
-  if (place) return place.dir ? { action: { type: 'go', dir: place.dir } } : { error: 'too_far' };
+  if (place) return goTo(place);
   const [thing] = findThings(text, ctx.things);
   if (thing) return { action: { type: 'examine', thing: thing.id } };
 
