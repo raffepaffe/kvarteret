@@ -1,0 +1,48 @@
+{
+  "id": "goteborg-haga",
+  "name": { "sv": "Haga och Linné, Göteborg", "en": "Haga and Linné, Gothenburg" },
+  "attribution": "Handritad karta med ungefärliga koordinater. Ersätts av data från OpenStreetMap.",
+  "places": {
+    "jarntorget": {
+      "name": { "sv": "Järntorget" },
+      "kind": "square",
+      "lat": 57.6997,
+      "lon": 11.953
+    },
+    "feskekorka": {
+      "name": { "sv": "Feskekôrka" },
+      "aliases": { "sv": ["Fiskekyrkan", "Feskekörka", "Fiskkyrkan", "Feskekyrkan"] },
+      "kind": "marketplace",
+      "lat": 57.701,
+      "lon": 11.9578
+    },
+    "haga-nygata": {
+      "name": { "sv": "Haga Nygata" },
+      "aliases": { "sv": ["Haga"] },
+      "kind": "street",
+      "lat": 57.6984,
+      "lon": 11.9575
+    },
+    "skansen-kronan": {
+      "name": { "sv": "Skansen Kronan" },
+      "aliases": { "sv": ["Skansen", "Kronan"] },
+      "kind": "fort",
+      "lat": 57.6958,
+      "lon": 11.9554
+    },
+    "slottsskogen": {
+      "name": { "sv": "Slottsskogen" },
+      "aliases": { "sv": ["Slottskogen", "parken"] },
+      "kind": "park",
+      "lat": 57.6853,
+      "lon": 11.9433
+    }
+  },
+  "links": [
+    { "from": "jarntorget", "to": "feskekorka", "dir": "ne" },
+    { "from": "jarntorget", "to": "haga-nygata", "dir": "e" },
+    { "from": "jarntorget", "to": "slottsskogen", "dir": "s" },
+    { "from": "haga-nygata", "to": "feskekorka", "dir": "n" },
+    { "from": "haga-nygata", "to": "skansen-kronan", "dir": "s" }
+  ]
+}

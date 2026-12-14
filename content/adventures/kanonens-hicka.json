@@ -1,0 +1,139 @@
+{
+  "id": "kanonens-hicka",
+  "map": "goteborg-haga",
+  "level": 1,
+  "title": { "sv": "Kanonens hicka" },
+  "intro": {
+    "sv": "Kanonen på Skansen Kronan har fått hicka. Varje hick skakar hela Göteborg, och någon måste göra något. Det verkar bli du."
+  },
+  "start": "jarntorget",
+
+  "places": {
+    "jarntorget": {
+      "description": {
+        "sv": "Fontänen skvätter till varje gång marken hickar. En spårvagn har ställt sig på tvären i protest."
+      }
+    },
+    "feskekorka": {
+      "description": {
+        "sv": "Huset ser ut som en kyrka men luktar som havet. Härinne viskar fiskhandlarna, av respekt för räkorna."
+      }
+    },
+    "haga-nygata": {
+      "description": {
+        "sv": "Gatan är kantad av trähus och kaféer. Kullerstenarna hoppar till lite vid varje hick."
+      }
+    },
+    "skansen-kronan": {
+      "description": {
+        "sv": "Du har klättrat upp till den gamla fästningen. Härifrån ser du hela staden guppa i takt med hickningarna."
+      }
+    },
+    "slottsskogen": {
+      "description": {
+        "sv": "Parken är lugn, bortsett från att träden rycker till då och då. I dammen ligger sälarna och ser nöjda ut."
+      }
+    }
+  },
+
+  "things": {
+    "makrill": {
+      "noun": {
+        "sv": { "a": "en makrill", "the": "makrillen", "words": ["makrill", "makrillen", "fisk", "fisken"] }
+      },
+      "place": "feskekorka",
+      "portable": true,
+      "here": { "sv": "På disken ligger en makrill som verkar ha gett upp." },
+      "examine": { "sv": "Makrillen är blank, kall och fullständigt ointresserad av dig." },
+      "talk": { "sv": "Makrillen tiger som en fisk." }
+    },
+    "bulle": {
+      "noun": {
+        "sv": {
+          "a": "en hagabulle",
+          "the": "hagabullen",
+          "words": ["bulle", "bullen", "hagabulle", "hagabullen", "kanelbulle", "kanelbullen"]
+        }
+      },
+      "place": "haga-nygata",
+      "portable": true,
+      "here": { "sv": "I ett kaféfönster ligger en kanelbulle stor som en navkapsel." },
+      "examine": { "sv": "Bullen är så stor att den borde ha eget postnummer." }
+    },
+    "kanon": {
+      "noun": {
+        "sv": { "a": "en kanon", "the": "kanonen", "words": ["kanon", "kanonen"] }
+      },
+      "place": "skansen-kronan",
+      "here": { "sv": "En gammal kanon står här och hickar så att det ryker ur mynningen." },
+      "examine": { "sv": "Kanonen hickar, skäms lite och sneglar längtansfullt ut mot havet." },
+      "talk": { "sv": "Kanonen säger hick. Det låter som en ursäkt." },
+      "refuse": { "sv": "Kanonen väger tre ton. Din rygg säger nej." }
+    },
+    "sal": {
+      "noun": {
+        "sv": { "a": "en säl", "the": "sälen", "words": ["säl", "sälen", "sälarna"] }
+      },
+      "place": "slottsskogen",
+      "here": { "sv": "En säl ligger på en sten och betraktar dig som dagens underhållning." },
+      "examine": { "sv": "Sälen är rund, blank och mycket nöjd med sig själv." },
+      "talk": { "sv": "Sälen säger: Hicka botas med fisk, det vet varenda säl. Sedan gäspar den." },
+      "refuse": { "sv": "Sälen är hal och har dessutom advokat." }
+    },
+    "sparvagn": {
+      "noun": {
+        "sv": { "a": "en spårvagn", "the": "spårvagnen", "words": ["spårvagn", "spårvagnen", "vagn", "vagnen"] }
+      },
+      "place": "jarntorget",
+      "scenery": true,
+      "examine": { "sv": "Spårvagnen står på tvären och vägrar flytta sig förrän det blir lugnt i stan." },
+      "talk": { "sv": "Spårvagnen plingar surt." },
+      "refuse": { "sv": "Spårvagnen får inte plats i fickan." }
+    }
+  },
+
+  "rules": [
+    {
+      "when": { "verb": "use", "thing": "makrill", "target": "kanon" },
+      "then": [
+        {
+          "say": {
+            "sv": "Du matar kanonen med makrillen. Den sväljer, tystnar och ser förvånad ut. Sedan skjuter den makrillen i en vacker båge ut över hamnen. Hickan är borta och Göteborg står stilla igen."
+          }
+        },
+        { "remove": "makrill" },
+        { "score": 50 },
+        { "end": "won" }
+      ]
+    },
+    {
+      "when": { "verb": "use", "thing": "makrill", "target": "sal" },
+      "repeat": true,
+      "then": [
+        { "say": { "sv": "Sälen tittar på makrillen och sedan på dig. Den har redan ätit, säger den, men kanoner brukar vara hungriga." } }
+      ]
+    },
+    {
+      "when": { "verb": "use", "thing": "bulle", "target": "kanon" },
+      "repeat": true,
+      "then": [
+        { "say": { "sv": "Kanonen nosar på bullen och vänder bort mynningen. Den vill ha något från havet." } }
+      ]
+    },
+    {
+      "when": { "verb": "use", "thing": "bulle", "target": "sal" },
+      "repeat": true,
+      "then": [
+        { "say": { "sv": "Sälen äter inte bullar. Den har en figur att tänka på." } }
+      ]
+    },
+    {
+      "when": { "verb": "use", "thing": "bulle" },
+      "then": [
+        { "say": { "sv": "Du äter hagabullen. Det tar en kvart och du ångrar ingenting." } },
+        { "remove": "bulle" },
+        { "score": 5 }
+      ]
+    }
+  ]
+}

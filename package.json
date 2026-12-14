@@ -1,0 +1,17 @@
+{
+  "name": "kvarteret",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Text and voice adventures on real-world maps",
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning tools/dev-server.ts",
+    "dev:phone": "HOST=0.0.0.0 node --disable-warning=ExperimentalWarning tools/dev-server.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "tsc --noEmit",
+    "build": "node --disable-warning=ExperimentalWarning tools/build.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

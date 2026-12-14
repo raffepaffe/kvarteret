@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Kvarteret</title>
+  <meta name="claude:search" content="Kvarteret is a Swedish text adventure played on a real city map. You type short commands or tap the exit buttons to walk between real places in Gothenburg, pick things up and solve one absurd puzzle. Place names appear as blue street signs above a few lines of story. A parser game, interactive fiction, textäventyr.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Overpass:wght@600;800&display=swap">
+  <link rel="stylesheet" href="./src/ui/style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Kvarteret</h1>
+    <p id="meta" class="meta"></p>
+  </header>
+
+  <main id="log" class="log" role="log" aria-live="polite" tabindex="0"></main>
+
+  <footer class="dock">
+    <div id="chips" class="chips"></div>
+    <form id="form" class="entry">
+      <label id="cmd-label" class="sr" for="cmd">Vad gör du?</label>
+      <input id="cmd" name="cmd" type="text" placeholder="Vad gör du?" enterkeyhint="send"
+        autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button id="send" type="submit">Skicka</button>
+    </form>
+  </footer>
+
+  <script type="module" src="./src/ui/main.ts"></script>
+</body>
+</html>
