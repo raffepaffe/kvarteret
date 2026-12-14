@@ -169,3 +169,12 @@ test('a blocked way opens when its flag is set, and bad content is reported', ()
   assert.ok(errors.some((e) => e.includes('nowhere')));
   assert.ok(errors.some((e) => e.includes('ghost')));
 });
+
+test('trying a way that does not exist, or a thing that is not here, is not a move', async () => {
+  const session = new Session(newGame());
+  await session.input('väster');
+  await session.input('ta makrillen');
+  assert.equal(session.game.state.moves, 0);
+  await session.input('nordost');
+  assert.equal(session.game.state.moves, 1);
+});

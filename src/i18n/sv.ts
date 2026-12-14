@@ -10,6 +10,7 @@ function list(items: string[], last: string): string {
 
 export const sv: Locale = {
   lang: 'sv',
+  speech: 'sv-SE',
 
   dirName: {
     n: 'norr', ne: 'nordost', e: 'öster', se: 'sydost',
@@ -41,6 +42,11 @@ export const sv: Locale = {
       examine: ['undersök', 'titta på', 'kolla på', 'se på', 'granska', 'läs'],
       talk: ['prata med', 'tala med', 'snacka med', 'hälsa på', 'fråga', 'prata'],
       use: ['använd', 'ge', 'mata', 'ät', 'drick', 'kasta', 'stoppa', 'lägg'],
+    },
+    controls: {
+      repeat: ['upprepa', 'igen', 'en gång till', 'säg igen', 'säg det igen', 'vad sa du', 'ursäkta', 'va'],
+      voice: ['röstläge', 'röst', 'röst på', 'slå på rösten', 'läs upp'],
+      text: ['textläge', 'text', 'röst av', 'slå av rösten', 'tyst', 'var tyst'],
     },
   },
 
@@ -78,12 +84,17 @@ export const sv: Locale = {
     help:
       'Gå med väderstreck, till exempel norr, eller säg gå till och ett platsnamn. ' +
       'Du kan också titta, ta, släppa, undersöka, använda, ge och prata med. ' +
-      'Säg saker för att höra vad du bär på, poäng för poängen och börja om för att starta om.',
+      'Säg saker för att höra vad du bär på, poäng för poängen och börja om för att starta om. ' +
+      'Säg upprepa för att höra det senaste igen, och röstläge eller textläge för att byta läge.',
     won: (title, moves, score, max) =>
       `Du klarade ${title} på ${moves} drag och fick ${score} av ${max} poäng. Säg börja om för att spela igen.`,
     lost: 'Det gick inte den här gången. Säg börja om för att försöka igen.',
     over: 'Äventyret är slut. Säg börja om för att spela igen.',
     resumed: 'Välkommen tillbaka.',
+    voiceOn: 'Röstläge.',
+    voiceOff: 'Textläge.',
+    voiceUnavailable: 'Den här webbläsaren kan inte läsa upp text, så vi fortsätter i textläge.',
+    nothingToRepeat: 'Det finns inget att upprepa än.',
     option: {
       go: (dir, name) => `gå ${dir} till ${name}`,
       take: (the) => `ta ${the}`,
@@ -105,5 +116,19 @@ export const sv: Locale = {
     level: (n) => `Nivå ${n}`,
     points: (score, max) => `${score}/${max} p`,
     loadFailed: 'Äventyret kunde inte laddas. Ladda om sidan för att försöka igen.',
+    voice: 'Röst',
+    mic: 'Tala',
+    micStop: 'Sluta lyssna',
+    listening: 'Lyssnar…',
+    repeat: 'Upprepa',
+    micHint: 'Tryck på mikrofonen och säg vad du gör.',
+    noMicHint: 'Den här webbläsaren kan inte lyssna, så skriv det du vill göra. Svaren läses upp.',
+    tapToHear: 'Tryck var som helst för att höra.',
+    hearing: {
+      nothing: 'Jag hörde inget. Tryck på mikrofonen och försök igen.',
+      denied: 'Jag får inte använda mikrofonen. Tillåt den i webbläsaren, eller skriv i stället.',
+      unavailable: 'Det går inte att lyssna på den här enheten. Skriv i stället.',
+      failed: 'Den här webbläsaren kunde inte tolka tal just nu. Skriv i stället, eller prova Chrome eller Safari.',
+    },
   },
 };

@@ -4,6 +4,9 @@ export type VerbKey =
   | 'look' | 'inventory' | 'score' | 'help' | 'restart'
   | 'take' | 'drop' | 'examine' | 'talk' | 'use';
 
+/** Words that steer the session itself and never touch the game. */
+export type ControlKey = 'repeat' | 'voice' | 'text';
+
 /** The words the parser listens for. Accents are optional when typed. */
 export interface Vocab {
   dirs: Record<Dir, string[]>;
@@ -14,6 +17,8 @@ export interface Vocab {
   /** Polite or filler openings that are ignored: "jag vill ta makrillen". */
   leadIns: string[];
   verbs: Record<VerbKey, string[]>;
+  /** Matched only when they are the whole input. */
+  controls: Record<ControlKey, string[]>;
 }
 
 /** Everything the engine says that is not adventure content. */
@@ -43,6 +48,10 @@ export interface Messages {
   lost: string;
   over: string;
   resumed: string;
+  voiceOn: string;
+  voiceOff: string;
+  voiceUnavailable: string;
+  nothingToRepeat: string;
   /** Labels for the list of currently possible actions. */
   option: {
     go(dir: string, name: string): string;
@@ -65,10 +74,26 @@ export interface UiStrings {
   level(n: number): string;
   points(score: number, max: number): string;
   loadFailed: string;
+  /** The switch for reading answers aloud. */
+  voice: string;
+  mic: string;
+  micStop: string;
+  listening: string;
+  repeat: string;
+  /** Said after "voice mode" when there is a microphone button to press. */
+  micHint: string;
+  /** Said after "voice mode" when this browser can speak but not listen. */
+  noMicHint: string;
+  /** Shown on returning in voice mode, when a browser needs a tap before it may speak. */
+  tapToHear: string;
+  /** What to say when listening did not give any words. */
+  hearing: Record<'nothing' | 'denied' | 'unavailable' | 'failed', string>;
 }
 
 export interface Locale {
   lang: Lang;
+  /** The language tag for speech, such as "sv-SE". */
+  speech: string;
   dirName: Record<Dir, string>;
   vocab: Vocab;
   m: Messages;

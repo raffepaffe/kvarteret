@@ -4,7 +4,7 @@
 
 import type { Action, Dir } from './types.ts';
 import { DIRS } from './types.ts';
-import type { VerbKey, Vocab } from '../i18n/locale.ts';
+import type { ControlKey, VerbKey, Vocab } from '../i18n/locale.ts';
 import { fold } from './text.ts';
 
 export interface ParseThing {
@@ -30,6 +30,7 @@ export type ParseError = 'empty' | 'unknown' | 'no_noun' | 'not_here' | 'too_far
 
 export type ParseResult =
   | { action: Action }
+  | { control: ControlKey }
   | { error: ParseError; verb?: VerbKey };
 
 const longestFirst = (a: string, b: string) => b.length - a.length;
@@ -83,6 +84,11 @@ export function parse(input: string, ctx: ParseContext, vocab: Vocab): ParseResu
     text = rest;
   }
   if (!text) return { error: 'empty' };
+
+  // Controls steer the session, not the game: "upprepa", "röstläge", "textläge".
+  for (const [control, phrases] of Object.entries(vocab.controls) as [ControlKey, string[]][]) {
+    if (phrases.some((phrase) => fold(phrase) === text)) return { control };
+  }
 
   // Movement: "norr", "gå norrut", "gå till Haga", "åt söder".
   const afterGo = stripPrefix(text, vocab.goVerbs);

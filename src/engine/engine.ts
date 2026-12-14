@@ -223,11 +223,12 @@ export class Game {
         return this.say(m.inventory(this.held().map((id) => this.noun(id).a)));
     }
 
-    s.moves++;
+    // Only something that could be tried counts as a move.
     if (action.type === 'go') return this.go(action.dir);
 
     const thing: Thing | undefined = this.adv.things[action.thing];
     if (!thing || !this.inScope(action.thing)) return this.say(m.notHere);
+    s.moves++;
     const id = action.thing;
     const the = this.noun(id).the;
     const carried = s.where[id] === INVENTORY;
@@ -270,6 +271,7 @@ export class Game {
     const s = this.state;
     const exit = this.exits().find((e) => e.dir === dir);
     if (!exit) return this.say(this.loc.m.noExit);
+    s.moves++;
 
     const block = this.adv.blocks?.find(
       (b) => b.from === s.place && b.to === exit.to && !s.flags[b.unless],

@@ -43,11 +43,15 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html, body { height: 100%; margin: 0; }
 
 body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  /* The column may be narrower than its widest child wants; children shrink or wrap. */
+  grid-template-columns: minmax(0, 1fr);
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-story);
@@ -72,16 +76,15 @@ body {
 .bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 0.25rem 1rem;
-  padding: calc(0.65rem + env(safe-area-inset-top)) var(--gutter-right) 0.6rem var(--gutter-left);
+  padding: calc(0.5rem + env(safe-area-inset-top)) var(--gutter-right) 0.5rem var(--gutter-left);
   border-bottom: 1px solid var(--line);
   font-family: var(--font-sign);
 }
 
 .bar h1 {
-  margin: 0;
+  margin: 0 auto 0 0;
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -100,6 +103,44 @@ body {
 }
 
 .meta .points { color: var(--ink); }
+
+/* On a phone the title and the voice switch share the first row. */
+@media (max-width: 40rem) {
+  .meta { order: 3; flex-basis: 100%; }
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.4rem;
+  padding: 0.15em 0.9em 0;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 800 0.78rem/1 var(--font-sign);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.switch::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  margin-top: -0.15em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.switch[aria-pressed="true"] {
+  border-color: var(--sign);
+  background: var(--sign);
+  color: var(--sign-ink);
+}
+
+.switch[aria-pressed="true"]::before { background: currentColor; }
 
 /* ---------- Story ---------- */
 
@@ -164,6 +205,8 @@ body {
 
 .you::before { content: "› "; }
 
+.hint { color: var(--muted); font-style: italic; }
+
 .end {
   padding-left: 0.85rem;
   border-left: 3px solid var(--sign);
@@ -174,6 +217,7 @@ body {
 
 .dock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0.55rem;
   padding: 0.6rem var(--gutter-right) calc(0.6rem + env(safe-area-inset-bottom)) var(--gutter-left);
@@ -205,7 +249,9 @@ body {
 .entry { display: flex; gap: 0.5rem; }
 
 .entry input {
-  flex: 1;
+  /* Width 0 stops the field's default size from setting a minimum page width. */
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   padding: 0.6em 0.8em;
   border: 1.5px solid var(--line);
@@ -228,5 +274,40 @@ body {
   text-transform: uppercase;
   cursor: pointer;
 }
+
+.entry .mic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  padding: 0;
+  border: 1.5px solid var(--sign);
+  background: transparent;
+  color: var(--sign);
+}
+
+.mic svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+body[data-voice="listening"] .entry .mic {
+  background: var(--sign);
+  border-color: var(--sign);
+  color: var(--sign-ink);
+  animation: listening 1.4s ease-out infinite;
+}
+
+@keyframes listening {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sign) 60%, transparent); }
+  to { box-shadow: 0 0 0 0.9rem transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-voice="listening"] .entry .mic { animation: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body:not([data-voice="listening"]) .entry .mic { border-color: var(--line); color: var(--ink); }
+}
+
+:root[data-theme="dark"] body:not([data-voice="listening"]) .entry .mic { border-color: var(--line); color: var(--ink); }
 
 .chip:disabled, .entry button:disabled { opacity: 0.55; cursor: default; }

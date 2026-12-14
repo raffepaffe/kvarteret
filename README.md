@@ -1,7 +1,7 @@
 # Kvarteret
 
-Text adventures played on real-world maps. Swedish first, with voice and English to come.
-"Kvarteret" is a working title.
+Text adventures played on real-world maps, by typing or by voice. Swedish first, with English
+to come. "Kvarteret" is a working title.
 
 ## Run it
 
@@ -10,7 +10,7 @@ Needs Node 24 or later. There is nothing to install.
 ```sh
 npm run dev         # http://localhost:5173
 npm run dev:phone   # also reachable from a phone on the same Wi-Fi; prints the address
-npm test            # engine, parser and content tests
+npm test            # engine, parser, voice and content tests
 npm run check       # type check (needs a global `tsc`)
 npm run build       # static copy in dist/, for any web host
 ```
@@ -35,11 +35,14 @@ src/engine/              the game rules; no language, no browser
   types.ts               the shapes of a map pack and an adventure
   engine.ts              state, movement, things, rules, scoring
   parser.ts              typed or spoken text to an action, from word lists
-  session.ts             text in, lines out; where text and voice meet
+  session.ts             text in, lines out; the mode, repeat, and where text and voice meet
   interpreter.ts         the optional hook for a language model
   validate.ts            checks content, and proves an adventure can be won
   content.ts             loads and validates content
 src/i18n/                everything the engine says, and the words it listens for
+src/voice/               speaking and listening
+  voice.ts               turn-taking between the two; knows no browser
+  browser.ts             the browser's speech features as a Speaker and an Ear
 src/ui/                  the page
 tools/                   dev server and build
 test/                    tests, including a full playthrough
@@ -63,7 +66,7 @@ Three rules keep it easy to extend:
 
 The page currently starts the first adventure in the index. A menu comes when there are more.
 
-Texts are meant to be read aloud later, so keep a place description to two sentences.
+Texts are read aloud in voice mode, so keep a place description to two sentences.
 
 ## Add a map
 
@@ -72,9 +75,52 @@ Write `content/maps/<id>.json`: places with a name, and links with `from`, `to` 
 speech-recognition spellings of a name in `aliases`. The current map is drawn by hand and is
 a stand-in for one generated from OpenStreetMap.
 
+## Voice
+
+The game has two modes and the player can change between them at any time: with the switch in
+the header, or by typing or saying `röstläge` or `textläge`. The choice is remembered.
+
+- **Text mode** shows the answers.
+- **Voice mode** also reads them aloud. `upprepa` says the last answer again. A new command,
+  the microphone or Escape cuts the speaker off.
+
+The microphone works in both modes: a tap listens for one command, and a second tap means "I am
+done talking". The mode only decides whether the answer is read aloud.
+
+Typed and spoken commands take the same path through `Session`, so the modes cannot drift apart.
+A recogniser offers several guesses at what was said. `Session.pick` keeps its best guess,
+unless that cannot be done where the player stands and a later guess is nearly the same words
+and can ("nord ost" becomes "nordost"). It never picks a guess just because it happens to be a
+command, and never a restart.
+
+`src/voice/voice.ts` only knows two small interfaces, `Speaker` and `Ear`. `browser.ts`
+implements them with the browser's own speech features. Another engine, such as a recogniser
+that runs on the device, is a new implementation of `Ear` and nothing else changes.
+
+What works where, as far as is known:
+
+| | Read aloud | Listen |
+|---|---|---|
+| Chrome (computer, Android), Safari (Mac, iPhone, iPad) | Yes | Yes. Safari needs Siri or dictation turned on |
+| Firefox | Yes | On a computer only, and Swedish is unconfirmed |
+| Brave | Yes | No. The game says so and the player types instead |
+
+Things to know:
+
+- The microphone needs HTTPS (or localhost). The published page has it.
+- A browser will not speak until the player has tapped or pressed something. A game reopened in
+  voice mode therefore asks for a tap before it reads the opening lines.
+- Chrome sends the audio to a speech service to recognise it. Nothing in this code stores or
+  sends audio.
+- Listening is tap-to-talk. Hands-free listening is not built.
+- The speech adapters are tested against stand-ins for the browser objects, and the spoken
+  answers were checked in a desktop browser. Listening with a real voice, and everything on a
+  real phone, is still untested.
+
 ## Add English
 
-1. Write `src/i18n/en.ts` next to `sv.ts` and list it in `src/i18n/index.ts`.
+1. Write `src/i18n/en.ts` next to `sv.ts` and list it in `src/i18n/index.ts`. It carries its
+   own speech language tag (`speech: 'en-GB'`) and its own words for the voice controls.
 2. Add `"en"` beside `"sv"` in the content texts and nouns. Anything missing falls back to Swedish.
 3. Let the player choose: `src/ui/main.ts` has one `lang` constant today.
 
@@ -107,7 +153,6 @@ and produces an adventure JSON file, so the phone never needs a model for that.
 
 ## What comes next
 
-1. Voice in and out, and switching between voice and text at any time.
-2. A map builder that makes map packs from OpenStreetMap.
-3. A model-written adventure generator, checked by `validate` and `solve`, with harder levels.
-4. An interpreter for free speech, then characters you can talk to.
+1. A map builder that makes map packs from OpenStreetMap.
+2. A model-written adventure generator, checked by `validate` and `solve`, with harder levels.
+3. An interpreter for free speech, then characters you can talk to.
